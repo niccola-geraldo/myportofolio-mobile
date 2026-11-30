@@ -21,6 +21,11 @@ class MyHomePage extends StatelessWidget {
         ItemHomepage('Logout', Icons.logout, Colors.red.shade700)
       else
         ItemHomepage('Login', Icons.login, Colors.indigo.shade700),
+      ItemHomepage(
+        'Lihat Edukasi',
+        Icons.school_outlined,
+        Colors.teal.shade700,
+      ),
       ItemHomepage('Tambah Edukasi', Icons.school, Colors.purple.shade700),
     ];
     return Scaffold(

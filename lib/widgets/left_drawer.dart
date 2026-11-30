@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -13,17 +14,17 @@ class LeftDrawer extends StatelessWidget {
     this.onProjectCreated,
     this.showProjectList = true,
     this.showProjectForm = true,
+    this.onEducationCreated,
+    this.showEducationList = true,
+    this.showEducationForm = true,
   });
 
   final VoidCallback? onProjectCreated;
   final bool showProjectList;
   final bool showProjectForm;
-
-  void _openForm(BuildContext context, WidgetBuilder builder) {
-    final navigator = Navigator.of(context);
-    navigator.pop(); // Tutup drawer.
-    navigator.pushReplacement(MaterialPageRoute(builder: builder));
-  }
+  final VoidCallback? onEducationCreated;
+  final bool showEducationList;
+  final bool showEducationForm;
 
   @override
   Widget build(BuildContext context) {
@@ -102,11 +103,45 @@ class LeftDrawer extends StatelessWidget {
                 }
               },
             ),
-          ListTile(
-            leading: const Icon(Icons.school_outlined),
-            title: const Text('Add Education'),
-            onTap: () => _openForm(context, (_) => const EducationFormPage()),
-          ),
+          if (showEducationList)
+            ListTile(
+              leading: const Icon(Icons.school_outlined),
+              title: const Text('Lihat Edukasi'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const EducationListScreen(),
+                  ),
+                );
+              },
+            ),
+          if (showEducationForm)
+            ListTile(
+              leading: const Icon(Icons.add_circle_outline),
+              title: const Text('Add Education'),
+              onTap: () async {
+                final pageContext = Scaffold.of(context).context;
+                final navigator = Navigator.of(pageContext);
+                navigator.pop();
+
+                final created = await openEducationForm(pageContext);
+                if (!created || !pageContext.mounted) return;
+
+                final refresh = onEducationCreated;
+                if (refresh != null) {
+                  refresh();
+                  return;
+                }
+
+                navigator.push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const EducationListScreen(),
+                  ),
+                );
+              },
+            ),
           ListTile(
             leading: Icon(isLoggedIn ? Icons.logout : Icons.login),
             title: Text(isLoggedIn ? 'Logout' : 'Login'),

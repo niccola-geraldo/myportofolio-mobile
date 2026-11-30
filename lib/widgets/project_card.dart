@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -34,17 +35,16 @@ class ItemCard extends StatelessWidget {
               await ensureLoggedIn(context);
             case 'Logout':
               await logoutWithFeedback(context);
+            case 'Lihat Edukasi':
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const EducationListScreen()),
+              );
             case 'Tambah Edukasi':
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Kamu telah menekan tombol Tambah Edukasi!'),
-                  ),
-                );
-              Navigator.push<void>(
-                context,
-                MaterialPageRoute(builder: (_) => const EducationFormPage()),
+              final created = await openEducationForm(context);
+              if (!created || !context.mounted) return;
+
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const EducationListScreen()),
               );
           }
         },
