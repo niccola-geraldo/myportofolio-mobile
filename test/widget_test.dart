@@ -46,7 +46,7 @@ Future<void> _login(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Menu menampilkan identitas dan keempat tombol aksi', (
+  testWidgets('Menu menampilkan identitas dan kelima tombol aksi', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -56,7 +56,8 @@ void main() {
     expect(find.text('Niccola Geraldo Winaryo Durand'), findsOneWidget);
     expect(find.text('PBP F'), findsOneWidget);
     expect(find.byType(InfoCard), findsNWidgets(3));
-    expect(find.byType(ItemCard), findsNWidgets(4));
+    expect(find.byType(ItemCard), findsNWidgets(5));
+    expect(find.text('Lihat Edukasi'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
     expect(find.text('Selamat datang di MyPortfolio Mobile!'), findsOneWidget);
   });
@@ -243,6 +244,7 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await _tap(tester, find.text('Tambah Edukasi'));
+    expect(find.widgetWithText(AppBar, 'Login'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

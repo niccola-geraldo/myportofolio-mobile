@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:json_annotation/json_annotation.dart';
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 class ApiException implements Exception {
@@ -21,6 +23,7 @@ class ApiClient {
       _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
 
   static const _projectsPath = '/api/v1/projects/';
+  static const _educationPath = '/api/v1/education/';
   static const _timeout = Duration(seconds: 15);
   static const _acceptJson = {'Accept': 'application/json'};
 
@@ -51,14 +54,70 @@ class ApiClient {
     );
   }
 
+  Future<List<Education>> getEducation() async {
+    final response = await _request(
+      () => _client.get(_uri(_educationPath), headers: _acceptJson),
+    );
+
+    return _decodeEducation(response, (data) {
+      if (data is! List<dynamic>) throw const FormatException();
+      return data.map(_parseEducation).toList();
+    });
+  }
+
+  Future<Education> getEducationDetail(String id) async {
+    final path = '$_educationPath${Uri.encodeComponent(id)}/';
+    final response = await _request(
+      () => _client.get(_uri(path), headers: _acceptJson),
+    );
+
+    return _decodeEducation(response, _parseEducation);
+  }
+
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+  }) async {
+    final response = await _post(
+      _educationPath,
+      token: token,
+      data: education.toJson(),
+    );
+
+    return _decodeEducation(response, _parseEducation);
+  }
+
+  T _decodeEducation<T>(http.Response response, T Function(Object?) parse) {
+    const invalidResponse = ApiException(
+      null,
+      'Respons edukasi dari server tidak valid.',
+    );
+
+    try {
+      return parse(jsonDecode(utf8.decode(response.bodyBytes)));
+    } on FormatException {
+      throw invalidResponse;
+    } on CheckedFromJsonException {
+      throw invalidResponse;
+    }
+  }
+
+  Education _parseEducation(Object? data) {
+    if (data is! Map<String, dynamic>) throw const FormatException();
+
+    final education = Education.fromJson(data);
+    if (education.id?.isNotEmpty != true) throw const FormatException();
+
+    return education;
+  }
+
   Future<String> obtainToken(String username, String password) async {
     final response = await _post(
       '/api/v1/auth/token/',
       data: {'username': username, 'password': password},
     );
-    final data =
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    final token = data['token'];
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final token = data is Map<String, dynamic> ? data['token'] : null;
     if (token is! String || token.isEmpty) {
       throw const ApiException(null, 'Server tidak mengirim token login.');
     }

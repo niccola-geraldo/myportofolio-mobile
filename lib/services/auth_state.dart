@@ -11,6 +11,13 @@ class AuthState extends ChangeNotifier {
   String? get token => _token;
   bool get isLoggedIn => _token != null;
 
+  void invalidateToken(String rejectedToken) {
+    if (_token != rejectedToken) return;
+
+    _token = null;
+    notifyListeners();
+  }
+
   Future<void> login(String username, String password) async {
     _token = await _apiClient.obtainToken(username, password);
     notifyListeners();

@@ -1,13 +1,16 @@
 # myportofolio_mobile
 
-Aplikasi portofolio mobile berbasis Flutter yang mengambil dan menambahkan proyek melalui Django REST Framework.
+[![CI](https://github.com/niccola-geraldo/myportofolio-mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/niccola-geraldo/myportofolio-mobile/actions/workflows/main.yaml)
+
+Aplikasi portofolio mobile berbasis Flutter yang membaca dan menambahkan proyek serta riwayat pendidikan melalui Django REST Framework. [Repositori Django](https://github.com/niccola-geraldo/myportofolio)
 
 - **Lihat Proyek** membuka daftar publik dengan tarik untuk menyegarkan. Pilih proyek untuk membuka detailnya.
 - **Tambah Proyek** meminta login sebelum membuka formulir. Gunakan akun superuser Django untuk menyimpan proyek.
 - **Logout** mencabut token di Django dan membersihkan sesi lokal. Token disimpan di memori selama aplikasi berjalan.
-- **Tambah Edukasi** membuka formulir ringkasan lokal dari Tugas 8.
+- **Lihat Edukasi** membuka daftar dan detail pendidikan tanpa login. Daftar dapat disegarkan dengan menarik ke bawah. [API Education di PWS](https://niccola-geraldo-myportofolio.pws.cs.ui.ac.id/api/v1/education/)
+- **Tambah Edukasi** meminta login sebelum membuka formulir. Penyimpanan memakai token akun superuser Django. Setelah berhasil, aplikasi membuka atau menyegarkan daftar edukasi. Jika token ditolak dengan status `401`, pengguna dapat login ulang dengan isian formulir yang masih tersimpan.
 
-## Menjalankan Tutorial 10
+## Menjalankan Aplikasi
 
 Siapkan backend Django `myportofolio` dengan konfigurasi lokalnya. Di direktori Django, pasang dependensi, jalankan migrasi token, lalu mulai server.
 
@@ -21,13 +24,18 @@ Di direktori Flutter, pasang dependensi dan hasilkan kode serialisasi sebelum me
 
 ```sh
 flutter pub get
-dart run build_runner build
+dart run build_runner build --delete-conflicting-outputs
 ```
 
 - Emulator Android memakai `flutter run` dengan URL bawaan `http://10.0.2.2:8000`.
 - Chrome memakai `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000`.
 - Perangkat Android yang tersambung melalui USB dapat menjalankan `adb reverse tcp:8000 tcp:8000`, lalu `flutter run --dart-define=API_BASE_URL=http://localhost:8000`.
-- Backend produksi memakai `--dart-define=API_BASE_URL=https://domain-backend`. Untuk Flutter Web yang di-host, daftarkan origin web di variabel `CORS_ALLOWED_ORIGINS` backend.
+
+Untuk menjalankan aplikasi Android dengan backend PWS, gunakan perintah berikut. Untuk Flutter Web yang di-host, daftarkan origin web di variabel `CORS_ALLOWED_ORIGINS` backend.
+
+```sh
+flutter run --dart-define=API_BASE_URL=https://niccola-geraldo-myportofolio.pws.cs.ui.ac.id
+```
 
 Jalankan pemeriksaan lokal dari direktori Flutter.
 
@@ -37,7 +45,15 @@ flutter analyze
 flutter test
 ```
 
-GitHub Actions menjalankan pemeriksaan ini saat pull request dan saat ada push ke `main`. Setelah pemeriksaan berhasil, job `build_apk` mengunggah artefak `app-release-apk`. Untuk mengarahkan APK ke backend produksi, isi variabel repositori Actions `API_BASE_URL` dengan URL HTTPS backend.
+## APK Rilis
+
+GitHub Actions menjalankan pemeriksaan saat pull request dan saat ada push ke `main`. Setelah pemeriksaan berhasil, job `build_apk` mengunggah artefak `app-release-apk`. Buka run yang sesuai dengan commit pengumpulan dan unduh artefak di bagian **Artifacts**. [Workflow CI](https://github.com/niccola-geraldo/myportofolio-mobile/actions/workflows/main.yaml)
+
+APK CI memakai backend PWS secara bawaan. Variabel repositori Actions `API_BASE_URL` dapat menggantikan URL tersebut. Untuk membuat APK yang mengarah ke PWS secara lokal, jalankan perintah berikut setelah code generation.
+
+```sh
+flutter build apk --release --dart-define=API_BASE_URL=https://niccola-geraldo-myportofolio.pws.cs.ui.ac.id
+```
 
 Materi sebelumnya: [Tutorial 08](https://pbp.cs.ui.ac.id/tutorial/tutorial-8.html).
 
@@ -110,7 +126,16 @@ Pada Tugas 8, kartu **Tambah Edukasi** dan opsi **Add Education** di drawer memb
 
    `GlobalKey<FormState>` memberi tombol akses ke state formulir. `validate()` menjalankan `validator` setiap bidang dan menampilkan pesan kesalahan dari bidang yang gagal.
 
+### Assignment 9
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` memetakan nama Dart seperti `startYear` ke `start_year`. `@JsonKey(includeToJson: false)` mengecualikan ID serta atribut hasil perhitungan server dari payload POST. Jika `startYear` ditulis langsung sebagai kunci pada `Map`, DRF akan menganggap `start_year` belum diisi.
+2. `Future` untuk GET dibuat di `initState()` agar rebuild tidak memulai permintaan baru. Refresh dan Retry mengganti `Future` secara eksplisit. `ApiException` menyimpan status HTTP sehingga UI dapat membedakan data kosong, gangguan koneksi, sesi kedaluwarsa, dan penolakan izin.
+3. `SessionAuthentication` menggunakan cookie sesi dan memeriksa CSRF untuk operasi tulis browser. Flutter menggunakan `TokenAuthentication` dengan header `Authorization: Token <key>`. Django tetap mendukung sesi untuk formulir web. GET edukasi dapat diakses secara publik dan POST edukasi memerlukan akun superuser.
+4. Job `build` melalui `very_good_workflows` memasang dependensi, menjalankan code generation, memeriksa format dan analisis statis, serta menjalankan tes dengan pelaporan coverage. Job `build_apk` menghasilkan kembali kode serialisasi, membangun APK release dengan `API_BASE_URL`, lalu mengunggah `app-release-apk`. Berkas `*.g.dart` dihasilkan dari sumber model saat build sehingga versi lama tidak tertinggal di Git.
+
 ## AI Disclosure
+
+### Tugas sebelumnya
 
 Pengerjaan tugas ini dibantu oleh AI.
 Tool(s) yang digunakan:
